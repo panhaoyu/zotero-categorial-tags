@@ -25,6 +25,7 @@
     "build": "zotero-plugin build",
     "typecheck": "tsc --noEmit",
     "lint": "prettier --write . && eslint . --fix",
+    "lint:check": "prettier --check . && eslint .",
     "release": "zotero-plugin release",
     "test": "jest",
     "test:coverage": "jest --coverage",

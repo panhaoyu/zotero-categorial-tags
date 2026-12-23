@@ -32,8 +32,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint:check
+
       - name: Test
-        run: npm test
+        run: npm run test:coverage
 
       - name: Build
         run: |
