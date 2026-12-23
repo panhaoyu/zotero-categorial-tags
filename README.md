@@ -80,13 +80,21 @@ appropriate tags in Zotero before managing them with the plugin.
 Prerequisites: Node.js >= 22.8 and npm.
 
 ```bash
-npm install        # install dependencies
-npm run start      # start a development Zotero instance with hot reload
-npm run typecheck  # strict TypeScript check (tsc --noEmit)
-npm run test       # run the unit tests (Jest)
-npm run lint       # prettier + eslint
-npm run build      # build the XPI into build/
+npm install           # install dependencies
+npm run start         # start a development Zotero instance with hot reload
+npm run typecheck     # strict TypeScript check (tsc --noEmit)
+npm run lint:check    # read-only Prettier + ESLint check (used by CI)
+npm run lint          # auto-fix formatting and lint issues
+npm run test          # run the unit tests (Jest)
+npm run test:coverage # run unit tests with coverage thresholds
+npm run test:e2e      # run end-to-end tests in a real Zotero instance
+npm run build         # build the XPI into build/
 ```
+
+Unit tests live next to source files as `src/**/*.test.ts`, while end-to-end tests live in `test/**/*.spec.ts`.
+`npm run test:e2e` requires a local Zotero installation and an `.env` file configured from `.env.example`. GitHub
+Actions CI runs typecheck, lint check, unit tests with coverage, and build on pushes to `main` and pull requests.
+End-to-end tests are run locally because they require the Zotero GUI.
 
 > **Note**: `@swc/core` is pinned to `1.16.2` via `overrides`. Versions
 > `>=1.16.10` use a compressed native carrier whose cache check rejects

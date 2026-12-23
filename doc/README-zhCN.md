@@ -63,6 +63,24 @@
 1. 在 Zotero 主界面右键点击条目列表的列标题。
 2. 勾选 `分类标签`（或 `Categorial Tags`），即可显示每个文献的分类标签。
 
+## 开发与测试
+
+环境要求为 Node.js 22.8 及以上版本与 npm。首次开发先复制 `.env.example` 为 `.env`，并配置本地 Zotero 可执行文件路径与开发用 profile。
+
+```bash
+npm install           # 安装依赖
+npm run start         # 启动带热重载的开发用 Zotero
+npm run typecheck     # 严格 TypeScript 类型检查
+npm run lint:check    # Prettier 与 ESLint 只读检查，CI 使用该命令
+npm run lint          # 自动修复格式与 lint 问题
+npm run test          # 运行 Jest 单元测试
+npm run test:coverage # 运行单元测试并检查覆盖率阈值
+npm run test:e2e      # 在真实 Zotero 中运行端到端测试
+npm run build         # 构建 XPI 到 build 目录
+```
+
+单元测试与被测模块同目录，文件名为 `*.test.ts`。端到端测试位于 `test` 目录，文件名为 `*.spec.ts`。`npm run test:e2e` 依赖本机安装的 Zotero 和配置好的 `.env`。GitHub Actions 在推送到 `main` 以及提交 Pull Request 时运行类型检查、lint 检查、单元测试与覆盖率检查和构建。端到端测试需要 Zotero 图形界面，目前在本地运行。
+
 ## 贡献与支持
 
 - **问题反馈**：使用过程中遇到问题，请在 [GitHub 问题页面](https://github.com/panhaoyu/zotero-categorial-tags/issues) 提交
