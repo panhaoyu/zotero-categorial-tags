@@ -30,7 +30,7 @@ project. If you run into any problem, please report it promptly on the
 
 ## Compatibility
 
-- Supports Zotero 7 and later (tested with Zotero 10).
+- Supports Zotero 7 and later (tested with Zotero 11).
 
 ## Installation
 
@@ -115,6 +115,7 @@ Contributions to address the above issues are welcome via Pull Requests.
 
 ## Changelog
 
+- **v0.5.4**: Support Zotero 11.
 - **v0.5.0**: Support Zotero 10; stricter TypeScript types; unit test suite; internal refactoring.
 - **v0.4.0**: Support Zotero 9.
 - **v0.3.0**: Support Zotero 8.
