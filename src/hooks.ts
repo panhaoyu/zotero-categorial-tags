@@ -1,7 +1,6 @@
 import { config } from "../package.json";
 import { initLocale } from "./utils/locale";
 import { registerPrefsScripts } from "./modules/preferenceScript";
-import { createZToolkit } from "./utils/ztoolkit";
 import { columnManager } from "./modules/column";
 import { shortcutsManager } from "./modules/shortcuts";
 import { preferenceManager } from "./modules/prefs";
@@ -34,13 +33,13 @@ async function onStartup(): Promise<void> {
 }
 
 async function onMainWindowLoad(_win: Window): Promise<void> {
-  addon.data.ztoolkit = createZToolkit();
+  // ztoolkit 在 Addon 构造时创建并注册快捷键，多窗口场景下不能重新创建覆盖
   logger.info("onMainWindowLoad executed");
 }
 
 async function onMainWindowUnload(_win: Window): Promise<void> {
   logger.info("onMainWindowUnload executed");
-  ztoolkit.unregisterAll();
+  // 多窗口场景下关闭一个窗口不应注销整个插件的 ztoolkit，插件卸载时由 onShutdown 统一清理
   addon.data.dialog?.window?.close();
 }
 
