@@ -51,6 +51,31 @@ describe("ColumnManager", () => {
     expect(unregisterColumn).not.toHaveBeenCalled();
   });
 
+  test("等待条目列表挂载超时后仍应尝试注册列", async () => {
+    jest.useFakeTimers();
+    try {
+      const registerColumn = jest.fn(() => "registered-data-key");
+      const unregisterColumn = jest.fn(() => true);
+      const zotero = createMockZotero([]);
+      zotero.getMainWindow.mockReturnValue(null);
+      (zotero as unknown as Record<string, unknown>).ItemTreeManager = {
+        registerColumn,
+        unregisterColumn,
+      };
+
+      const manager = new ColumnManager();
+      const registering = manager.register();
+      await jest.advanceTimersByTimeAsync(10100);
+      await registering;
+
+      expect(registerColumn).toHaveBeenCalledTimes(1);
+      manager.unregister();
+      expect(unregisterColumn).toHaveBeenCalledWith("registered-data-key");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   test("dataProvider 应返回条目的分类标签名", async () => {
     let dataProvider:
       ((item: Zotero.Item, dataKey: string) => string) | undefined;

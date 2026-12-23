@@ -1,4 +1,5 @@
 import { Manager } from "./manager";
+import { logger } from "../utils/logger";
 import { createMockItem, createMockZotero } from "../testUtils/mockZotero";
 
 const fixtures = [
@@ -118,6 +119,27 @@ describe("Manager", () => {
         jest.useRealTimers();
       }
     });
+
+    test("ZoteroPane 未定义时也应等待并超时", async () => {
+      jest.useFakeTimers();
+      const originalPane = (globalThis as unknown as { ZoteroPane?: unknown })
+        .ZoteroPane;
+      try {
+        createMockZotero(fixtures);
+        delete (globalThis as unknown as { ZoteroPane?: unknown }).ZoteroPane;
+        const manager = new Manager();
+        const promise = manager.updateCache();
+        const assertion = expect(promise).rejects.toThrow(
+          "Timed out waiting for a selected library",
+        );
+        await jest.advanceTimersByTimeAsync(10100);
+        await assertion;
+      } finally {
+        (globalThis as unknown as { ZoteroPane?: unknown }).ZoteroPane =
+          originalPane;
+        jest.useRealTimers();
+      }
+    });
   });
 
   describe("getTagsOfItem", () => {
@@ -173,6 +195,20 @@ describe("Manager", () => {
       manager.unregister();
     });
 
+    test("通过 removeFromLibrary 与 rename 变更标签应立即刷新缓存", async () => {
+      const zotero = createMockZotero(fixtures);
+      const manager = new Manager();
+      await manager.register();
+      const calls = zotero.Tags.getAll.mock.calls.length;
+
+      await zotero.Tags.removeFromLibrary(1);
+      expect(zotero.Tags.getAll.mock.calls.length).toBe(calls + 1);
+
+      await zotero.Tags.rename(1, "#A/a", "#A/b");
+      expect(zotero.Tags.getAll.mock.calls.length).toBe(calls + 2);
+      manager.unregister();
+    });
+
     test("条目标签变更应防抖触发一次缓存刷新", async () => {
       jest.useFakeTimers();
       try {
@@ -184,6 +220,8 @@ describe("Manager", () => {
         zotero.Item.prototype.addTag("plain-tag");
         zotero.Item.prototype.removeTag("plain-tag");
         zotero.Item.prototype.replaceTag("a", "b");
+        zotero.Item.prototype.removeAllTags();
+        zotero.Item.prototype.setTags(["plain-tag"]);
 
         await jest.advanceTimersByTimeAsync(499);
         expect(zotero.Tags.getAll.mock.calls.length).toBe(calls);
@@ -198,6 +236,49 @@ describe("Manager", () => {
         await jest.advanceTimersByTimeAsync(1000);
         expect(zotero.Tags.getAll.mock.calls.length).toBe(calls + 1);
       } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    test("unregister 应取消待处理的缓存刷新", async () => {
+      jest.useFakeTimers();
+      try {
+        const zotero = createMockZotero(fixtures);
+        const manager = new Manager();
+        await manager.register();
+        const calls = zotero.Tags.getAll.mock.calls.length;
+
+        zotero.Item.prototype.addTag("plain-tag");
+        manager.unregister();
+        await jest.advanceTimersByTimeAsync(1000);
+
+        expect(zotero.Tags.getAll.mock.calls.length).toBe(calls);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    test("后台刷新失败时应记录错误且不抛出", async () => {
+      jest.useFakeTimers();
+      const errorSpy = jest
+        .spyOn(logger, "error")
+        .mockImplementation(() => undefined);
+      try {
+        const zotero = createMockZotero(fixtures);
+        const manager = new Manager();
+        await manager.register();
+        zotero.Tags.getAll.mockRejectedValueOnce(new Error("refresh failed"));
+
+        zotero.Item.prototype.addTag("plain-tag");
+        await jest.advanceTimersByTimeAsync(500);
+        await Promise.resolve();
+
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.stringContaining("refresh failed"),
+        );
+        manager.unregister();
+      } finally {
+        errorSpy.mockRestore();
         jest.useRealTimers();
       }
     });

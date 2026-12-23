@@ -6,6 +6,15 @@
     "verbatimModuleSyntax": false,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "noEmit": true
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "zotero-plugin-toolkit": [
+        "node_modules/zotero-plugin-toolkit/dist/index.d.ts"
+      ],
+      "zotero-plugin-toolkit/ztoolkit": [
+        "node_modules/zotero-plugin-toolkit/dist/ztoolkit.d.ts"
+      ]
+    }
   }
 }
