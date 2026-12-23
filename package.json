@@ -36,7 +36,7 @@
     "fuzzy-search": "^3.2.1",
     "glob": "^11.0.0",
     "pinyin": "^4.0.0-alpha.2",
-    "zotero-plugin-toolkit": "^6.0.0"
+    "zotero-plugin-toolkit": "^7.0.0"
   },
   "overrides": {
     "@swc/core": "1.16.2"
